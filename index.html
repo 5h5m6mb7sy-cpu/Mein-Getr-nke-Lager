@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#174f43">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Getränke-Lager">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./style.css">
+  <title>Mein Getränke-Lager</title>
+</head>
+<body>
+<header class="top">
+  <div><div class="eyebrow">PERSÖNLICHE LAGERVERWALTUNG</div><h1>Mein Getränke-Lager</h1></div>
+  <span id="connection" class="status">Offlinefähig</span>
+</header>
+<main>
+  <section id="home" class="screen active">
+    <div class="welcome"><h2>Guten Tag!</h2><p>Was möchtest du erledigen?</p></div>
+    <div class="tiles">
+      <button class="tile green" data-go="articles"><span class="tile-icon">▤</span><b>Artikel & Suche</b><small>Artikel finden und verwalten</small></button>
+      <button class="tile blue" data-go="inbound"><span class="tile-icon">＋</span><b>Wareneingang</b><small>Neue Ware einbuchen</small></button>
+      <button class="tile orange" data-go="sale"><span class="tile-icon">🛒</span><b>Verkauf</b><small>Verkaufte Mengen erfassen</small></button>
+      <button class="tile purple" data-go="stock"><span class="tile-icon">▦</span><b>Lagerbestand</b><small>Bestände ansehen und korrigieren</small></button>
+      <button class="tile teal" data-go="stats"><span class="tile-icon">▥</span><b>Statistik</b><small>Verkaufte Mengen auswerten</small></button>
+      <button class="tile gray" data-go="backup"><span class="tile-icon">⬇</span><b>Datensicherung</b><small>Export und Wiederherstellung</small></button>
+    </div>
+    <div class="summary" id="homeSummary"></div>
+  </section>
+
+  <section id="articles" class="screen">
+    <div class="section-head"><div><h2>Artikel</h2><p>Finden, hinzufügen und bearbeiten</p></div><button class="primary" id="newArticle">+ Artikel</button></div>
+    <input id="search" class="search" type="search" placeholder="🔎 Name, Marke, Nummer, Barcode oder Lieferant suchen">
+    <div id="articleList" class="list"></div>
+  </section>
+
+  <section id="articleForm" class="screen">
+    <div class="section-head"><div><h2 id="articleFormTitle">Neuer Artikel</h2><p>Alle Angaben können später geändert werden</p></div></div>
+    <form id="articleFormEl" class="panel">
+      <input type="hidden" id="aId">
+      <label>Artikelname *<input id="aName" required placeholder="z. B. Mineralwasser"></label>
+      <div class="two"><label>Marke<input id="aBrand" placeholder="Marke"></label><label>Kategorie<input id="aCategory" placeholder="Wasser, Bier ..."></label></div>
+      <div class="two"><label>Artikelnummer<input id="aNumber"></label><label>EAN / Barcode<input id="aBarcode" inputmode="numeric"></label></div>
+      <label>Lieferant<input id="aSupplier" list="supplierOptions" placeholder="Lieferant auswählen oder neu eingeben"><datalist id="supplierOptions"></datalist></label>
+      <div class="two"><label>Basiseinheit<select id="aBase"><option value="Stück">Stück (Flasche/Dose)</option><option value="Liter">Liter</option></select></label><label>Mindestbestand<input id="aMinimum" type="number" min="0" step="0.01" value="0"></label></div>
+      <div class="panel-sub"><b>Gebinde für diesen Artikel</b><p>Die Menge gibt an, wie viele Basiseinheiten in einem Gebinde stecken.</p><div id="packRows"></div><button type="button" class="secondary" id="addPack">+ Gebinde hinzufügen</button></div>
+      <label>Aktueller Anfangsbestand in <span id="baseLabel">Stück</span><input id="aOpening" type="number" min="0" step="0.01" value="0"></label>
+      <div class="form-actions"><button type="button" class="secondary" data-go="articles">Abbrechen</button><button class="primary" type="submit">Artikel speichern</button></div>
+    </form>
+  </section>
+
+  <section id="inbound" class="screen">
+    <div class="section-head"><div><h2>Wareneingang</h2><p>Lieferung dem Lager hinzufügen</p></div></div>
+    <form id="inboundForm" class="panel">
+      <label>Artikel<select id="inArticle" required></select></label>
+      <label>Gebinde<select id="inPack" required></select></label>
+      <label>Anzahl Gebinde<input id="inQty" type="number" min="0.01" step="0.01" value="1" required></label>
+      <div class="hint" id="inHint">Bitte Artikel und Gebinde wählen.</div>
+      <label>Lieferant (optional)<input id="inSupplier" list="supplierOptions"></label>
+      <label>Notiz (optional)<input id="inNote" placeholder="z. B. Lieferschein 123"></label>
+      <button class="primary full" type="submit">Wareneingang buchen</button>
+    </form>
+  </section>
+
+  <section id="sale" class="screen">
+    <div class="section-head"><div><h2>Verkauf erfassen</h2><p>Nur echte Verkäufe fließen in die Statistik ein</p></div></div>
+    <form id="saleForm" class="panel">
+      <label>Artikel<select id="saleArticle" required></select></label>
+      <label>Gebinde<select id="salePack" required></select></label>
+      <label>Anzahl verkaufte Gebinde<input id="saleQty" type="number" min="0.01" step="0.01" value="1" required></label>
+      <div class="hint" id="saleHint">Bitte Artikel und Gebinde wählen.</div>
+      <label>Notiz (optional)<input id="saleNote"></label>
+      <button class="primary full" type="submit">Verkauf buchen</button>
+    </form>
+  </section>
+
+  <section id="stock" class="screen">
+    <div class="section-head"><div><h2>Lagerbestand</h2><p>Bestand in Basiseinheiten</p></div></div>
+    <input id="stockSearch" class="search" placeholder="🔎 Bestand suchen">
+    <div id="stockList" class="list"></div>
+  </section>
+
+  <section id="stats" class="screen">
+    <div class="section-head"><div><h2>Statistik</h2><p>Verkaufte Mengen – keine Umsätze</p></div></div>
+    <div class="panel">
+      <label>Zeitraum<select id="statsPeriod"><option value="month">Dieser Monat</option><option value="quarter">Dieses Quartal</option><option value="year">Dieses Jahr</option><option value="previous">Vorjahr</option></select></label>
+      <div id="statsSummary" class="stats-summary"></div>
+      <div id="statsList" class="list compact"></div>
+    </div>
+  </section>
+
+  <section id="backup" class="screen">
+    <div class="section-head"><div><h2>Datensicherung</h2><p>Bitte regelmäßig eine Sicherung erstellen</p></div></div>
+    <div class="panel">
+      <h3>Sicherung herunterladen</h3><p>Exportiert Artikel, Lieferanten und alle Lagerbewegungen in eine Datei.</p>
+      <button class="primary full" id="exportBtn">Sicherungsdatei erstellen</button>
+      <hr>
+      <h3>Sicherung wiederherstellen</h3><p class="warning">Achtung: Beim Wiederherstellen werden die aktuell gespeicherten Daten durch die Sicherung ersetzt.</p>
+      <input type="file" id="importFile" accept=".json,application/json">
+      <button class="danger full" id="importBtn">Sicherung wiederherstellen</button>
+      <hr>
+      <p class="muted">Die Daten liegen lokal in diesem Browser auf diesem Gerät. Sie werden nicht automatisch auf andere Geräte übertragen. Bewahre die Sicherungsdatei an einem sicheren Ort auf.</p>
+    </div>
+  </section>
+
+  <section id="history" class="screen">
+    <div class="section-head"><div><h2>Buchungen</h2><p>Letzte Lagerbewegungen</p></div></div>
+    <div id="historyList" class="list"></div>
+  </section>
+</main>
+<nav class="bottom">
+  <button class="nav active" data-go="home"><span>⌂</span>Start</button>
+  <button class="nav" data-go="articles"><span>▤</span>Artikel</button>
+  <button class="nav" data-go="stock"><span>▦</span>Bestand</button>
+  <button class="nav" data-go="history"><span>↻</span>Buchungen</button>
+  <button class="nav" data-go="backup"><span>⬇</span>Sicherung</button>
+</nav>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="./app.js"></script>
+</body>
+</html>
